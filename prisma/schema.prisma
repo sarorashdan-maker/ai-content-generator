@@ -1,0 +1,93 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Platform {
+  tiktok
+  instagram
+  instagram_story
+  facebook
+  linkedin
+  x
+}
+
+model Persona {
+  id          String   @id @default(uuid())
+  name        String
+  stylePrompt String
+  audience    String?
+  tone        String?
+  createdAt   DateTime @default(now())
+  contents    GeneratedContent[]
+}
+
+model BrandKit {
+  id         String   @id @default(uuid())
+  name       String
+  logoUrl    String?
+  fontFamily String?
+  guidelines String?
+  createdAt  DateTime @default(now())
+  palette    BrandColor[]
+  contents   GeneratedContent[]
+}
+
+model BrandColor {
+  id         String   @id @default(uuid())
+  value      String
+  orderIndex Int
+  brandKitId String
+  brandKit   BrandKit @relation(fields: [brandKitId], references: [id], onDelete: Cascade)
+}
+
+model GeneratedContent {
+  id          String    @id @default(uuid())
+  prompt      String
+  createdAt   DateTime  @default(now())
+  personaId   String?
+  brandKitId  String?
+  provider    String?
+  modelUsed   String?
+  rawResponse Json?
+  items       ContentItem[]
+  persona     Persona?   @relation(fields: [personaId], references: [id], onDelete: SetNull)
+  brandKit    BrandKit?  @relation(fields: [brandKitId], references: [id], onDelete: SetNull)
+}
+
+model ContentItem {
+  id                 String           @id @default(uuid())
+  generatedContentId String
+  platform           Platform
+  headline           String
+  caption            String
+  hashtags           String
+  callToAction       String
+  generatedContent   GeneratedContent @relation(fields: [generatedContentId], references: [id], onDelete: Cascade)
+}
+
+model ScheduledJob {
+  id                 String   @id @default(uuid())
+  generatedContentId String
+  cron               String
+  timezone           String
+  status             String
+  provider           String
+  createdAt          DateTime @default(now())
+  platforms          ScheduledPlatform[]
+}
+
+model ScheduledPlatform {
+  id            String      @id @default(uuid())
+  platform      Platform
+  scheduledJobId String
+  scheduledJob  ScheduledJob @relation(fields: [scheduledJobId], references: [id], onDelete: Cascade)
+}

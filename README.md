@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## AI Content Generator (Next.js + Tailwind)
 
-## Getting Started
+Starter web app for persona-based, brand-guided, platform-optimized content creation with auto-scheduling workflows.
 
-First, run the development server:
+### Features included
+
+- Persona settings (voice, style, writing direction)
+- Brand guide settings (logo URL, font family, color palette)
+- Multi-platform optimization targets:
+  - TikTok
+  - Instagram feed
+  - Instagram story
+  - Facebook
+  - LinkedIn
+  - X
+- Auto-scheduling tab with cron + timezone inputs
+- API routes for `personas`, `brand-kits`, `generate`, and `schedule`
+
+### Current architecture
+
+- Frontend: Next.js App Router + Tailwind CSS
+- Backend: Next.js Route Handlers in `src/app/api/*`
+- Data: Prisma ORM + SQLite (`prisma/schema.prisma`, `src/lib/prisma.ts`)
+- AI integration layer: `src/lib/ai-providers.ts`
+- Content optimization logic: `src/lib/content-optimizer.ts`
+- Scheduling: stub implementation ready for Google Cloud Scheduler integration
+
+### Run locally
 
 ```bash
+npm install
+npx prisma migrate dev
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env` and fill:
 
-## Learn More
+- `VEO_API_KEY` for Google Veo 3.1 calls
+- `NANO_BANANA_API_KEY` for Nano Banana 2 calls
+- `USE_MOCK_AI=true` only if you want local mock generation without provider keys
 
-To learn more about Next.js, take a look at the following resources:
+### API quick test
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `POST /api/personas`
+- `POST /api/brand-kits`
+- `POST /api/generate`
+- `POST /api/schedule`
+- `GET /api/personas`
+- `GET /api/brand-kits`
+- `GET /api/generate`
+- `GET /api/schedule`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Next integrations
 
-## Deploy on Vercel
+1. Replace provider endpoint payload parsing with official final API contracts
+2. Move SQLite to Postgres/Supabase/Firestore for production
+3. Replace scheduler stub with Google Cloud Scheduler + Pub/Sub
+4. Add OAuth and posting connectors for each social platform
+5. Add media upload and render pipeline for short-form videos
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- This is a functional MVP scaffold for fast iteration.
+- SQLite persists app data between restarts.
+- Cron scheduling endpoint currently creates local stub jobs only.
+
+### Helpful docs
+
+- [Next.js docs](https://nextjs.org/docs)
+- [Tailwind docs](https://tailwindcss.com/docs)
+- [Google Cloud Scheduler docs](https://cloud.google.com/scheduler/docs)
